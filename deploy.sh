@@ -1,32 +1,18 @@
 #!/bin/zsh
-# 사용법: ./deploy.sh <도메인>        예) ./deploy.sh qr.example.com
-# 워커 주소와 앱 업로드 주소를 같은 도메인으로 맞추고 워커를 배포한다.
+# 사용법: ./deploy.sh   → https://quuari.co (lab 계정)
+# 빌드하고 배포한 뒤, 방 ID 서명 키가 없으면 만들어 넣는다.
 set -euo pipefail
 
-host=${1:?"사용법: ./deploy.sh <도메인>   예) ./deploy.sh qr.example.com"}
-if [[ ! $host =~ '^[a-z0-9-]+(\.[a-z0-9-]+)+$' ]]; then
-  echo "도메인 형식이 아닙니다: $host" >&2
-  exit 1
+export CLOUDFLARE_ACCOUNT_ID=${CLOUDFLARE_ACCOUNT_ID:-c0860d595e8c3c07f288b6109402e72a} # lab
+cd ${0:A:h}/worker
+
+[[ -d node_modules ]] || npm ci
+npm run check   # 검사 + 빌드
+npx wrangler deploy
+
+# 서명 키는 처음 한 번만 만든다 (바꾸면 열려 있는 방 주소가 모두 무효가 된다)
+if ! npx wrangler secret list 2>/dev/null | grep -q '"ROOM_SECRET"'; then
+  openssl rand -hex 32 | npx wrangler secret put ROOM_SECRET
 fi
 
-root=${0:A:h}
-config=$root/worker/wrangler.jsonc
-app=$root/Sources/ContentView.swift
-
-sed -i '' -E "s#(\"pattern\": \")[^\"]+#\1$host#" $config
-sed -i '' -E "s#(URL\(string: \"https://)[^/\"]+#\1$host#" $app
-grep -q "\"pattern\": \"$host\"" $config && grep -q "https://$host/upload" $app || {
-  echo "주소 바꾸기 실패. $config, $app 를 확인하세요." >&2
-  exit 1
-}
-echo "주소를 $host 로 맞췄습니다."
-
-(cd $root/worker && wrangler deploy)
-
-cat <<EOF
-
-배포 완료: https://$host/
-- 인증서 발급에 1~2분 걸립니다. 그 전에 열면 DNS가 '없음'을 캐시할 수 있으니 잠깐 기다렸다 여세요.
-- 앱 업로드 주소가 바뀌었다면 Xcode에서 폰에 다시 설치하세요.
-- 내리기: cd $root/worker && wrangler delete
-EOF
+echo "\n배포 완료: https://quuari.co/"

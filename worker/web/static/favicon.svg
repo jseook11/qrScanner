@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 큐아리: QR 모서리 셋 + 남은 한 모서리에서 밖으로 나가는 화살표 (찍은 QR을 보낸다) -->
+  <rect width="512" height="512" rx="116" fill="#ec5a2c"/>
+  <g fill="none" stroke="#fff" stroke-width="24">
+    <rect x="104" y="104" width="116" height="116" rx="22"/>
+    <rect x="292" y="104" width="116" height="116" rx="22"/>
+    <rect x="104" y="292" width="116" height="116" rx="22"/>
+  </g>
+  <g fill="#fff">
+    <rect x="140" y="140" width="44" height="44" rx="8"/>
+    <rect x="328" y="140" width="44" height="44" rx="8"/>
+    <rect x="140" y="328" width="44" height="44" rx="8"/>
+  </g>
+  <path d="M306 394 L394 306 M334 302 H398 V366" fill="none" stroke="#fff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

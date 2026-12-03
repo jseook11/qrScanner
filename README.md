@@ -1,65 +1,72 @@
-# qrScanner
+# 큐아리
 
-사진 속이나 카메라에 비친 QR을 원본과 모듈 단위로 똑같은 깨끗한 흑백 QR로 다시 그리는 iOS 앱과,
-그 결과를 3분 동안 웹에 띄워 주는 임시 공유 페이지(Cloudflare Worker + Durable Object).
+카메라(폰·태블릿·노트북 웹캠)로 찍은 QR을 다른 화면에 실시간으로 띄우는 웹 앱.
+Cloudflare Worker + 방마다 Durable Object 하나. 설치할 앱은 없다.
 
-- 앱(QR 펴기): 사진을 고르거나 실시간 스캔하면 QR 구조(`CIQRCodeDescriptor`)를 그대로 다시 그려 사진 앱에 PNG로 저장하고 서버에 올린다.
-- 서버: 마지막 1장만 3분 보관한다. 페이지는 WebSocket으로 새 QR을 바로 받고, 남은 시간 막대와 지금 보는 사람 수를 보여 준다.
-- `python/flatten_qr.py`: 같은 일을 하는 데스크톱 스크립트 (OpenCV + zxing-cpp).
+- **보내는 사람**(찍는 사람, 수혜자): 카메라가 계속 QR을 읽고, 내용이 바뀌면 바로(같아도 1분마다) 올린다.
+  원본 QR의 모듈 행렬을 그대로 보내므로 받는 화면의 QR은 원본과 모듈 단위로 같다.
+- **받는 사람**(최대 10명): QR 이미지만 본다. 내용 텍스트는 보여 주지 않는다.
+- QR 한 장은 3분 뒤 사라진다.
+
+## 연결
+
+비밀번호는 없다. 링크 하나가 전부다.
+
+1. 누구든 시작한다. 받는 쪽은 "이 화면에서 받기", 보내는 쪽은 "QR 찍어 보내기".
+2. 받는 화면에 뜬 QR을 보낼 기기로 찍으면 그 기기가 보내는 쪽으로 들어간다.
+   폰 기본 카메라로 찍어도 되고, 이 사이트의 스캐너로 찍어도 된다 (스캐너는 우리 링크 QR을 보내지 않고 그 링크로 들어간다).
+3. 보내는 쪽은 "링크 공유"로 받는 사람을 더 부를 수 있다.
+4. **처음 QR을 올린 기기가 보내는 사람**이 된다 (브라우저가 만든 토큰을 `localStorage`에 둔다). 다른 기기는 못 올린다.
+5. 보내는 쪽은 "공유 끝내기"로 바로 닫을 수 있다.
+
+## 방이 닫히는 때
+
+| 조건 | 값 | 위치 (`worker/src/index.js`) |
+|---|---|---|
+| 보내는 사람 무응답 (10초마다 ping) | 45초 이상 | `SENDER_LOST` |
+| 아무 일 없음 | 30분 | `IDLE` |
+| 보내는 쪽이 "공유 끝내기" | 바로 | - |
+| 방 주소 최대 수명 | 24시간 | `MAX_AGE` |
+
+보내는 화면은 Wake Lock으로 화면을 켜 둔다. 화면을 끄거나 다른 앱으로 가면 끊긴 것으로 보고 방이 닫힌다.
+
+## 남용 막기
+
+- 방 ID = 생성 시각 + 랜덤 80bit + HMAC(`ROOM_SECRET`) 64bit. 서명이 안 맞거나 24시간 지난 ID는
+  Durable Object를 깨우지 않고 엣지에서 404로 끝난다. 방 목록 API는 없다.
+- IP당 방 만들기 분당 10번, 방 접속 분당 60번 (Workers Rate Limiting, `wrangler.jsonc` `ratelimits`).
+- 방당 받는 사람 10명, 업로드 초당 5번, 행렬 크기 검사(QR 버전 1~40).
+
+## 개발
+
+```sh
+cd worker
+npm ci
+printf 'ROOM_SECRET=%s\n' "$(openssl rand -hex 32)" > .dev.vars
+npm run dev            # http://localhost:8787
+```
+
+카메라는 HTTPS(또는 localhost)에서만 열린다. 폰에서 시험하려면 배포하거나 HTTPS 터널을 쓴다.
 
 ## 배포
 
-필요한 것: Cloudflare 계정에 있는 존(도메인), `wrangler` 로그인, Xcode, (프로젝트를 다시 만들 때) XcodeGen.
-
 ```sh
-./deploy.sh qr.example.com
+./deploy.sh
 ```
 
-스크립트가 워커 주소(`worker/wrangler.jsonc`)와 앱 업로드 주소(`Sources/ContentView.swift`)를 같은 도메인으로 맞추고
-워커를 배포한다. 페이지 이름은 도메인 첫 부분이다 (`qr.example.com` → `qr`).
-
-1. 1~2분 기다렸다 `https://<도메인>/`을 연다. 인증서가 나오기 전에 열면 DNS가 "없는 주소"를 한동안 캐시할 수 있다.
-2. Xcode에서 서명 팀(`project.yml`의 `DEVELOPMENT_TEAM`)과 번들 ID를 자기 것으로 바꾸고 폰에 설치한다.
-   도메인을 바꿨으면 앱을 다시 설치한다 (업로드 주소가 앱에 들어 있다).
-
-내리기:
-
-```sh
-cd worker && wrangler delete
-```
-
-워커, 커스텀 도메인, DNS, Durable Object(저장된 QR 포함)가 같이 지워진다.
-
-## 기본값
-
-| 항목 | 기본값 | 위치 |
-|---|---|---|
-| 보관 시간 | 3분, 마지막 1장만 | `worker/src/index.js` `TTL` |
-| 실행 위치 | 서울 (`aws:ap-northeast-2`), Durable Object는 `apac` | `worker/wrangler.jsonc` `placement`, `index.js` `locationHint` |
-| 인증 | 없음. 주소를 아는 누구나 보고 올릴 수 있다 | - |
-| 앱 저장 | 처리할 때마다 사진 앱에 PNG 저장 + 업로드 | `Sources/ContentView.swift` |
-
-호스트 이름은 인증서 발급 때 공개 CT 로그에 올라가므로 비밀이 아니다. 보호 장치는 3분 TTL뿐이니
-민감한 QR이면 쓰고 바로 내린다.
+lab 계정의 https://quuari.co 로 빌드·배포하고, `ROOM_SECRET`이 없으면 만들어 넣는다.
+도메인은 Spaceship에서 샀고 네임서버만 Cloudflare(lab 계정 존)로 돌렸다. 갱신은 Spaceship에서.
+내리기: `cd worker && CLOUDFLARE_ACCOUNT_ID=c0860d595e8c3c07f288b6109402e72a npx wrangler delete`.
 
 ## 구성
 
-```text
-deploy.sh              도메인 하나로 워커 + 앱 주소 맞추고 배포
-project.yml            XcodeGen 설정 (수정 후 `xcodegen generate`)
-Sources/
-  QRProcessor.swift    QR 구조를 그대로 다시 그림: 사진 분석(flatten)과 스캔(render)
-  QRScanner.swift      실시간 스캔 (셔터·소리 없음)
-  ContentView.swift    화면, 사진 저장, 업로드(uploadURL), 공유 버튼
-worker/
-  wrangler.jsonc       워커 설정 (도메인은 routes[0].pattern)
-  src/index.js         업로드·페이지·접속자 수. 상태는 Durable Object `Room` 하나
-python/
-  flatten_qr.py        데스크톱 버전 (`pip install opencv-python-headless numpy zxing-cpp`)
-```
+구조·규칙은 `AGENTS.md`, 동작 스펙(메시지, 역할, 한도)은 `docs/spec.md`, 화면과 디자인 토큰은 `docs/design.md`.
 
-엔드포인트: `GET /`, `PUT /upload` (`Content-Type: image/png`, QR 내용은 `X-QR-Payload` 헤더에 percent-encoding),
-`GET /qr.png`, `GET /status`, `GET /ws`.
+```sh
+cd worker
+npm run check          # 규칙 검사 + 빌드
+./brand/render.sh      # 아이콘·OG 그림을 고쳤을 때만
+```
 
 ## 라이선스
 

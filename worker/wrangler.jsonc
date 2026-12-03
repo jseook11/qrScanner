@@ -1,14 +1,36 @@
 {
-  // QR 펴기 앱 → 임시 업로드 (마지막 1장, 3분 TTL). 다 쓰면: wrangler delete
-  "name": "qr-flatten",
+  // QR 중계: 방마다 Durable Object 하나. 다 쓰면: wrangler delete
+  "name": "quuari",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
-  "workers_dev": false,
+  // https://quuari.co (lab 계정 존, 도메인은 Spaceship에서 샀고 네임서버만 Cloudflare)
+  "routes": [{ "pattern": "quuari.co", "custom_domain": true }],
+  // 방 QR은 주소(origin)로 알아보므로 주소는 하나만 둔다. quuari.co 가 뜨면 workers.dev 는 끈다
+  "workers_dev": true,
   "preview_urls": false,
   // East Asia(서울) 쪽 데이터센터에서 실행
   "placement": { "region": "aws:ap-northeast-2" },
-  "routes": [{ "pattern": "qr.example.com", "custom_domain": true }],
-  // QR 1장 + 접속자(WebSocket)를 들고 있는 Durable Object
-  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+  // 페이지·스크립트·wasm. /api/*, /r/*, /send 는 워커가 먼저 본다 (방 ID 서명 확인)
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/r/*", "/send"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOM", "class_name": "Room" },
+      // 전체 동접 집계 (하나만 쓴다)
+      { "name": "STATS", "class_name": "Stats" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room"] },
+    { "tag": "v2", "new_sqlite_classes": ["Stats"] }
+  ],
+  // IP당: 방 만들기 분당 10번, 방 접속 분당 60번
+  "ratelimits": [
+    { "name": "CREATE_LIMIT", "namespace_id": "4101", "simple": { "limit": 10, "period": 60 } },
+    { "name": "JOIN_LIMIT", "namespace_id": "4102", "simple": { "limit": 60, "period": 60 } }
+  ]
+  // 비밀: ROOM_SECRET (방 ID 서명 키). deploy.sh 가 없으면 만들어 넣는다. 로컬은 .dev.vars
 }

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Plex; src: url("fonts/IBMPlexSansKR-Bold.common.woff2"); font-weight: 700; }
+@font-face { font-family: Plex; src: url("fonts/IBMPlexSansKR-Bold.rare.woff2"); font-weight: 700; unicode-range: U+ac00-d7a3; }
+@font-face { font-family: Plex; src: url("fonts/IBMPlexSansKR-Medium.common.woff2"); font-weight: 500; }
+@font-face { font-family: Plex; src: url("fonts/IBMPlexSansKR-Medium.rare.woff2"); font-weight: 500; unicode-range: U+ac00-d7a3; }
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+body { background: #fff; font-family: Plex, sans-serif; color: oklch(0.210 0.006 286); display: grid; grid-template-columns: 1fr 470px; align-items: center; padding: 0 88px; box-sizing: border-box; }
+.brand { display: flex; align-items: center; gap: 16px; font-size: 34px; font-weight: 700; letter-spacing: -0.01em; }
+.brand img { width: 64px; height: 64px; }
+h1 { margin: 44px 0 18px; font-size: 58px; line-height: 1.28; letter-spacing: -0.025em; font-weight: 700; }
+p { margin: 0; line-height: 1.45; word-break: keep-all; font-size: 28px; color: oklch(0.531 0.012 286); font-weight: 500; letter-spacing: -0.01em; }
+svg.art { width: 470px; height: 470px; }
+</style></head><body>
+<div>
+  <div class="brand"><img src="icon.svg" alt="">큐아리</div>
+  <h1 id="h">찍은 QR을<br>다른 화면에 바로</h1>
+  <p id="p">멀리 있는 친구에게<br>내 눈앞의 QR을 보내고 싶다면?</p>
+</div>
+<svg class="art" viewBox="0 0 470 470">
+  <!-- 폰 → 점선 → 화면(받은 QR) -->
+  <rect x="14" y="150" width="120" height="200" rx="22" fill="#fff" stroke="oklch(0.210 0.006 286)" stroke-width="7"/>
+  <line x1="60" y1="326" x2="88" y2="326" stroke="oklch(0.210 0.006 286)" stroke-width="7" stroke-linecap="round"/>
+  <!-- 폰 화면: 조준 틀 안의 QR -->
+  <path d="M34 196 v-16 h16 M114 180 h16 v16 M130 290 v16 h-16 M50 306 h-16 v-16" fill="none" stroke="#ec5a2c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(44 205) scale(0.117)">
+    <g fill="none" stroke="oklch(0.210 0.006 286)" stroke-width="28">
+      <rect x="14" y="14" width="168" height="168" rx="20"/><rect x="330" y="14" width="168" height="168" rx="20"/><rect x="14" y="330" width="168" height="168" rx="20"/>
+    </g>
+    <g fill="oklch(0.210 0.006 286)">
+      <rect x="62" y="62" width="72" height="72" rx="10"/><rect x="378" y="62" width="72" height="72" rx="10"/><rect x="62" y="378" width="72" height="72" rx="10"/>
+      <rect x="230" y="30" width="56" height="56"/><rect x="230" y="140" width="56" height="56"/><rect x="230" y="250" width="56" height="56"/><rect x="340" y="250" width="56" height="56"/><rect x="440" y="250" width="56" height="56"/><rect x="30" y="250" width="56" height="56"/><rect x="140" y="250" width="56" height="56"/><rect x="250" y="360" width="56" height="56"/><rect x="360" y="400" width="56" height="56"/><rect x="440" y="340" width="56" height="56"/><rect x="250" y="440" width="56" height="56"/><rect x="440" y="440" width="56" height="56"/>
+    </g>
+  </g>
+  <line x1="152" y1="250" x2="214" y2="250" stroke="#ec5a2c" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+  <rect x="226" y="120" width="234" height="190" rx="18" fill="oklch(0.979 0.001 286)" stroke="#ec5a2c" stroke-width="7"/>
+  <line x1="300" y1="342" x2="386" y2="342" stroke="#ec5a2c" stroke-width="7" stroke-linecap="round"/>
+  <g transform="translate(283 150) scale(0.234)">
+    <g fill="none" stroke="oklch(0.210 0.006 286)" stroke-width="28">
+      <rect x="14" y="14" width="168" height="168" rx="20"/><rect x="330" y="14" width="168" height="168" rx="20"/><rect x="14" y="330" width="168" height="168" rx="20"/>
+    </g>
+    <g fill="oklch(0.210 0.006 286)">
+      <rect x="62" y="62" width="72" height="72" rx="10"/><rect x="378" y="62" width="72" height="72" rx="10"/><rect x="62" y="378" width="72" height="72" rx="10"/>
+      <rect x="230" y="30" width="56" height="56"/><rect x="230" y="140" width="56" height="56"/><rect x="230" y="250" width="56" height="56"/><rect x="340" y="250" width="56" height="56"/><rect x="440" y="250" width="56" height="56"/><rect x="30" y="250" width="56" height="56"/><rect x="140" y="250" width="56" height="56"/><rect x="250" y="360" width="56" height="56"/><rect x="360" y="400" width="56" height="56"/><rect x="440" y="340" width="56" height="56"/><rect x="250" y="440" width="56" height="56"/><rect x="440" y="440" width="56" height="56"/>
+    </g>
+  </g>
+</svg>
+<script>
+// og.html?room → 공유 링크(받는 화면)용
+if (location.search === "?room") {
+  document.getElementById("h").innerHTML = "QR 보내 줄게요";
+  document.getElementById("p").innerHTML = "링크를 열면 상대가 찍은 QR이<br>이 화면에 바로 떠요";
+}
+</script>
+</body></html>

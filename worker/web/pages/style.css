@@ -1,0 +1,120 @@
+/* 큐아리 화면. 색·모서리·그림자·글자 크기는 tokens.css 의 이름만 쓴다 (빌드가 tokens.css 뒤에 붙인다).
+   상태는 클래스가 아니라 속성(data-*, aria-*)으로 받는다: 부품 이름과 상태 이름이 겹치지 않게.
+   모바일이 기본이고, 넓은 화면은 맨 아래 @media 에서 같은 세로 한 줄을 넓혀 가운데 둔다. */
+
+/* ── 바탕 ───────────────────────────────────────────── */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--white); color: var(--gray-900); font-family: var(--sans); font-size: var(--size-body); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 52px; padding: 0 max(16px, env(safe-area-inset-left)) 0 max(16px, env(safe-area-inset-right)); padding-top: env(safe-area-inset-top); box-sizing: content-box; }
+.wordmark { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: var(--size-head); letter-spacing: -0.01em; color: inherit; text-decoration: none; }
+.wordmark::before { content: ""; width: 22px; height: 22px; background: url("/favicon.svg") center / contain no-repeat; }
+main { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 4px 16px calc(24px + env(safe-area-inset-bottom)); }
+
+/* ── 버튼 ───────────────────────────────────────────── */
+.actions { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { flex: 1; min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: var(--radius-md); background: var(--gray-100); color: var(--gray-900); font: 600 var(--size-body) var(--sans); text-decoration: none; cursor: pointer; transition: background 200ms var(--ease-out); }
+.btn:hover { background: var(--gray-200); }
+.btn.primary { background: var(--clay); color: var(--white); }
+.btn.primary:hover { background: var(--clay-hover); }
+.btn.small { min-height: 36px; padding: 0 14px; font-size: var(--size-small); }
+.btn.danger { color: var(--accent-deep); }
+.btn.danger[data-armed] { background: var(--gray-900); color: var(--white); }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+.btn input { display: none; }
+
+/* ── 첫 화면 ─────────────────────────────────────────── */
+.hero { width: 100%; padding-top: 12vh; }
+.hero h1 { margin: 0 0 8px; font-size: var(--size-title); letter-spacing: -0.02em; line-height: 1.3; }
+.hero p { margin: 0 0 24px; color: var(--gray-500); }
+.hero .actions { flex-direction: column; }
+.hero .btn { min-height: 52px; font-size: var(--size-head); }
+.hero small { display: block; margin-top: 16px; color: var(--gray-450); font-size: var(--size-small); }
+/* 전체 동접 */
+.online { display: inline-flex; align-items: center; gap: 8px; color: var(--gray-500); font-size: var(--size-small); font-weight: 500; font-variant-numeric: tabular-nums; }
+.online i { width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--clay); animation: beat 2s var(--ease-out) infinite; }
+@keyframes beat { 0% { box-shadow: 0 0 0 0 var(--clay-glow); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+
+/* ── 방 화면: 머리줄의 연결 표시 ─────────────────────────── */
+.link { display: inline-flex; align-items: center; gap: 10px; color: var(--gray-500); font-size: var(--size-small); font-weight: 500; }
+#who { white-space: nowrap; }
+#presence { display: block; width: 112px; height: 28px; }
+.link svg { display: block; overflow: visible; }
+.link svg[data-state="off"] { opacity: .5; }
+.link .dev { fill: none; stroke: var(--gray-300); stroke-width: 1.75; transition: stroke 360ms var(--ease-out); }
+.link .dev-dot { stroke: var(--gray-300); stroke-width: 1.75; stroke-linecap: round; }
+.link [data-state="lit"] { stroke: var(--clay); }
+.link [data-state="half"] { stroke: var(--clay); stroke-dasharray: 3 2.5; }
+.link .wire { stroke: var(--gray-300); stroke-width: 1.75; stroke-dasharray: 2 5; stroke-linecap: round; }
+.link .wire[data-state="flow"] { stroke: var(--clay); stroke-dasharray: 6 4; animation: flow 1.2s linear infinite; }
+.link .packet { fill: var(--clay); animation: travel 900ms var(--ease-out) forwards; }
+.link .count circle { fill: var(--clay); }
+.link .count text { fill: var(--white); font: 700 9px var(--sans); text-anchor: middle; }
+@keyframes flow { to { stroke-dashoffset: -10; } }
+@keyframes travel { from { transform: translateX(0); opacity: 1; } to { transform: translateX(58px); opacity: 0; } }
+
+/* ── 방 화면: 가운데 칸 ───────────────────────────────── */
+/* 카드 없이 화면 위에 바로 놓는다. 가로로 누운 화면에서는 높이에 맞춰 줄인다 */
+.card { width: min(100%, max(260px, calc(100dvh - 240px))); }
+.frame { position: relative; aspect-ratio: 1; border-radius: var(--radius-md); background: var(--gray-50); display: grid; place-items: center; overflow: hidden; }
+.frame > * { grid-area: 1 / 1; }
+/* 받은 QR, 또는 보낼 기기가 찍을 연결 QR */
+.qr { width: 100%; height: 100%; display: grid; place-items: center; }
+.qr:empty { display: none; }
+.qr svg { width: 100%; height: 100%; display: block; }
+.qr[data-kind="invite"] { padding: 18%; }
+.qr[data-kind="invite"] svg { border-radius: var(--radius-sm); box-shadow: 0 0 0 1px var(--gray-200); }
+/* 카메라. 얼굴·주변이 보이지 않게 늘 흐리고, QR이 보이는 동안만(data-sharp) 걷힌다. 빨리 걷히고 천천히 덮인다.
+   흐림 가장자리가 비치지 않게 조금 키운다 */
+video { width: 100%; height: 100%; object-fit: cover; display: none; filter: blur(var(--cam-blur)); transform: scale(1.12); transition: filter 600ms var(--ease-out); }
+body[data-mode="send"] video { display: block; }
+body[data-camera="paused"] video { display: none; }
+video[data-mirror] { transform: scale(-1.12, 1.12); }
+.frame[data-sharp] video { filter: blur(0); transition-duration: 200ms; }
+/* 조준 틀. 새 QR을 읽은 순간 clay로 번쩍. transform 걸린 영상 위에 오도록 position을 준다.
+   화면이 걷힌 동안은 틀 바깥 어둡게 하기만 빼고 틀은 남긴다 */
+.aim { display: none; position: relative; width: 62%; aspect-ratio: 1; border-radius: var(--radius-md); box-shadow: 0 0 0 100vmax var(--veil); outline: 2px solid var(--aim-line); outline-offset: -2px; pointer-events: none; transition: outline-color 200ms var(--ease-out), box-shadow 400ms var(--ease-out); }
+body[data-mode="send"][data-camera="on"] .aim { display: block; }
+.frame[data-sharp] .aim { box-shadow: 0 0 0 100vmax transparent; }
+.frame[data-hit] .aim { outline-color: var(--clay); animation: hit 520ms var(--ease-out); }
+@keyframes hit { 0% { transform: scale(1); } 35% { transform: scale(1.06); } 100% { transform: scale(1); } }
+/* 카메라 바꾸기 */
+.flip { position: absolute; top: 12px; left: 12px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: var(--radius-full); background: var(--scrim); color: var(--white); cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.flip:hover { background: var(--scrim-hover); }
+/* 보낸 QR 썸네일 */
+.sent { position: absolute; top: 12px; right: 12px; width: 64px; height: 64px; border-radius: var(--radius-sm); overflow: hidden; box-shadow: 0 0 0 2px var(--white), var(--shadow-thumb); transition: transform 360ms var(--ease-out); }
+.sent:empty { display: none; }
+.sent svg { width: 100%; height: 100%; display: block; }
+.sent[data-flash] { transform: scale(1.12); box-shadow: 0 0 0 2px var(--clay), var(--shadow-thumb); }
+/* 아래쪽: 안내 알약과 카메라 켜기·끄기 (같은 자리 한 버튼. 영상 위에서는 어두운 반투명, 꺼진 칸 위에서는 clay) */
+.tray { align-self: end; margin: 0 16px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.tray > * { pointer-events: auto; }
+body[data-mode="closed"] .tray { align-self: center; }
+.note { padding: 6px 12px; border-radius: var(--radius-full); background: var(--white); color: var(--gray-700); font-size: var(--size-small); text-align: center; box-shadow: var(--shadow-note); }
+.note:empty { display: none; }
+#cam { background: var(--scrim); color: var(--white); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+#cam:not([data-camera="on"]) { background: var(--clay); }
+
+/* ── 방 화면: 남은 시간과 버튼 ────────────────────────── */
+.meter { margin-top: 16px; height: 4px; border-radius: var(--radius-full); background: var(--gray-100); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--clay); border-radius: inherit; transition: width 250ms linear; }
+.meta { margin-top: 10px; display: flex; justify-content: space-between; gap: 12px; font-size: var(--size-small); color: var(--gray-500); }
+.meta b { font-weight: 600; color: var(--accent-deep); font-variant-numeric: tabular-nums; }
+.card:not([data-live]) .meta b { color: var(--gray-450); }
+/* 모드별로 자리가 정해진 2열. 처음부터 그려 두고 모드(body[data-mode])로 고른다 */
+.card .actions { display: grid; grid-template-columns: 1fr 1fr; }
+.card .actions [data-for] { display: none; }
+body[data-mode="send"] .actions [data-for="send"]:not([hidden]),
+body[data-mode="view"] .actions [data-for="view"]:not([hidden]),
+body[data-mode="closed"] .actions [data-for="closed"] { display: inline-flex; }
+.card .actions .wide { grid-column: 1 / -1; }
+.card .actions:has(#to-send[hidden]) #share { grid-column: 1 / -1; }
+
+/* ── 태블릿·PC: 모바일 한 줄을 넓혀서 화면 가운데에 ───────── */
+@media (min-width: 768px) {
+  header { padding-left: 28px; padding-right: 28px; }
+  main { justify-content: center; padding-bottom: 48px; }
+  .card { width: min(560px, max(320px, calc(100dvh - 260px))); }
+  .hero { width: 480px; padding-top: 0; }
+  .hero h1 { font-size: 28px; }
+}

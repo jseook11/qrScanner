@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="{{origin}}/">
+<title>큐아리(Quuari) · 찍은 QR을 다른 화면에 바로</title>
+<meta name="description" content="카메라로 찍은 QR을 멀리 있는 친구 화면에 바로 띄워요. QR이 바뀌면 따라 바뀌고, 가입 없이 링크 하나면 돼요.">
+<meta name="theme-color" content="#ffffff">
+<meta name="application-name" content="큐아리">
+<meta name="apple-mobile-web-app-title" content="큐아리">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="큐아리 Quuari">
+<meta property="og:url" content="{{origin}}/">
+<meta property="og:title" content="큐아리 · 찍은 QR을 다른 화면에 바로">
+<meta property="og:description" content="카메라로 찍은 QR을 멀리 있는 친구 화면에 바로 띄워요. QR이 바뀌면 따라 바뀌고, 가입 없이 링크 하나면 돼요.">
+<meta property="og:image" content="{{origin}}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="{{style.css}}">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"큐아리","alternateName":"Quuari","url":"{{origin}}/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":"ko","description":"카메라로 찍은 QR을 멀리 있는 친구 화면에 바로 띄워요.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
+</head>
+<body>
+<header><a class="wordmark" href="/">큐아리</a><span class="online" id="live" hidden><i></i><span id="live-n"></span></span></header>
+<main>
+  <section class="hero">
+    <h1>카메라로 찍은 QR을<br>다른 화면에 바로 띄워요</h1>
+    <p>멀리 있는 친구에게 내 눈앞의 QR을 보내고 싶다면?</p>
+    <div class="actions">
+      <a class="btn primary" href="/send">QR 찍어 보내기</a>
+      <button class="btn" id="receive">이 화면에서 받기</button>
+    </div>
+    <small>폰·태블릿·노트북 웹캠 모두 돼요. 받는 화면에 뜬 QR을 찍으면 바로 이어져요.</small>
+  </section>
+</main>
+<script>
+  document.getElementById("receive").onclick = async (e) => {
+    e.currentTarget.disabled = true;
+    const res = await fetch("/api/rooms", { method: "POST" });
+    if (res.ok) location.href = "/r/" + (await res.json()).id;
+    else { e.currentTarget.disabled = false; e.currentTarget.textContent = "잠시 뒤 다시 시도해 주세요"; }
+  };
+  // 전체 동접(대략치). 보이는 동안만 가끔 다시 센다
+  async function live() {
+    if (document.hidden) return;
+    const r = await fetch("/api/stats").then((r) => r.json()).catch(() => null);
+    const n = r?.people ?? 0;
+    document.getElementById("live").hidden = n < 1;
+    document.getElementById("live-n").textContent = `지금 ${n.toLocaleString("ko-KR")}명이 쓰는 중`;
+  }
+  live();
+  setInterval(live, 30_000);
+  document.addEventListener("visibilitychange", live);
+</script>
+</body>
+</html>
