@@ -22,7 +22,9 @@ Product decisions (not bugs):
   viewers with `warn`, and the receive screen shows a warning instead of the code until the viewer presses
   "알고 있어요, 보기" (once per tab). Relaying a rotating login QR live is exactly the account-takeover pattern
   (QRLJacking), so the room warns the person who would scan it. It warns rather than blocks so a legitimate relay
-  (logging in a family TV) still works, and it matches broadly because a false warning costs one tap. The text is
+  (logging in a family TV) still works. Rules are plain string checks: the URL host against a list of login
+  services, app-link schemes, the WhatsApp link format, and "login" anywhere. Hosts common on everyday QR codes
+  (naver.com, youtube.com) are listed only by their login host. The text is
   used only for this check: never stored, never sent to viewers. Detections are logged as `{"guard": kind}` only.
   The check runs on the server because a sender can skip any client-side check.
 - The re-rendered QR is module-exact when possible (zxing-wasm `ReadResult.symbol`), otherwise re-encoded from the

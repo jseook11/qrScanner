@@ -61,9 +61,10 @@ const warn = (text) => guard(text);
 const login = [
   "https://discord.com/ra/abc", "https://www.netflix.com/tv8", "tg://login?token=abc", "sgnl://linkdevice?uuid=x",
   "2@aBcDeFgHiJ+/=,xyz,abc,def", "https://accounts.google.com/o/oauth2", "https://nid.naver.com/login/qr", "https://example.com/qr-login?s=1",
-  "https://example.com/auth?code=1", "https://login.microsoftonline.com/x", "kakaotalk://login", "https://s.team/q/1/123",
+  "HTTPS://Accounts.Kakao.com/qr", "https://login.microsoftonline.com/x", "kakaotalk://login", "https://s.team/q/1/123",
 ];
-const plain = ["https://example.com/menu", "WIFI:S:cafe;T:WPA;P:12345678;;", "01234567", "https://author.example.com/blog", "hello world"];
+const plain = ["https://example.com/menu", "https://m.place.naver.com/restaurant/1", "https://www.youtube.com/watch?v=x",
+  "https://example.com/?ref=netflix", "https://notkakao.com/", "https://example.com/blog", "WIFI:S:cafe;T:WPA;P:12345678;;", "01234567", "hello world"];
 for (const t of login) if (warn(t) !== "login") fail(`경고가 나와야 함: ${t}`);
 for (const t of plain) if (warn(t) !== null) fail(`경고가 나오면 안 됨: ${t}`);
 if (guard(null) !== "unread") fail("못 읽은 QR은 unread");
