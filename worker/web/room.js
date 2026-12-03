@@ -462,6 +462,14 @@ $("end").onclick = (e) => {
 };
 $("warn-ok").onclick = () => { st.warnSeen = true; paint(); };
 $("pick").onchange = (e) => decodeFile(e.target.files[0]);
+// 스크린샷을 붙여넣어도 사진에서 고른 것과 같이 읽는다
+document.addEventListener("paste", (e) => {
+  if (st.mode !== "send" || st.gone || st.blocked) return;
+  const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith("image/"));
+  if (!file) return;
+  e.preventDefault();
+  decodeFile(file);
+});
 
 setInterval(paint, 250);
 paint();
