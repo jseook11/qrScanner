@@ -53,7 +53,8 @@ Durable Object 하나로 돈다. 운영 주소는 `quuari.co` (Cloudflare lab �
 - **메인 체크아웃에서 새 브랜치를 만들거나 HEAD를 바꾸지 않는다.** 워크트리로 분기해 진행한다 (`EnterWorktree`).
   여러 세션이 같은 저장소에서 동시에 일한다.
 - 다른 세션이 쓰는 워크트리·브랜치는 건드리지 않는다.
-- 머지는 요청받았을 때 `git merge --no-ff`로 한다. `--squash`·`--rebase`·fast-forward는 쓰지 않는다.
+- **작업 단위가 끝나면 묻지 않고 바로 커밋한다.** 검사(`npm run check`)를 통과한 상태로, 한 커밋에 한 작업.
+- 머지는 요청받았을 때만 `git merge --no-ff`로 한다. `--squash`·`--rebase`·fast-forward는 쓰지 않는다.
 - 머지 커밋 메시지는 그 작업 요약 한 줄이고 커밋과 같은 꼴로 쓴다: `merge(area): summary`, 여러 곳에 걸친 작업은
   `merge: summary`. `git log --first-parent`의 한 줄이 작업 하나다.
 - 머지 뒤에는 워크트리와 `worktree-*` 브랜치를 정리한다:
@@ -70,7 +71,7 @@ Durable Object 하나로 돈다. 운영 주소는 `quuari.co` (Cloudflare lab �
   - `area`: `worker` / `web` / `brand` / `docs`. `web`은 `worker/web/` 아래만 바꾼 커밋이다. 여러 곳이면 괄호 없이 쓴다.
 - `Co-Authored-By` 같은 자동 서명 줄은 넣지 않는다.
 - 의도한 파일만 `git add` 한다. `worker/public/`, `.wrangler/`, `.dev.vars`, 로그, 임시 파일은 넣지 않는다.
-- merge, push는 요청받았을 때만 한다.
+- push는 요청받았을 때만 한다.
 
 ## 문서를 쓸 때
 
