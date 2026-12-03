@@ -14,7 +14,7 @@ const st = {
   room: location.pathname.startsWith("/r/") ? location.pathname.slice(3) : null,
   mode: location.pathname === "/send" || location.hash === "#send" ? "send" : "view",
   online: false, ready: false, taken: false, peers: { sender: false, pending: 0, viewers: 0 },
-  item: null, expiresAt: 0, gone: null, endedByMe: false, full: false, blocked: false, camera: "off", cameraError: "", flash: 0,
+  item: null, expiresAt: 0, gone: null, endedByMe: false, full: false, blocked: false, camera: "off", cameraError: "", blur: true, flash: 0,
 };
 
 // ── 보내는 사람 토큰: 사용자에게 보이지 않는 이 브라우저만의 표시 ─────────────────────
@@ -190,14 +190,14 @@ let sharpTimer = 0;
 const SHARP_HOLD = 1200;
 
 function sharpen() {
-  document.querySelector(".frame").dataset.sharp = "";
+  $("frame").dataset.sharp = "";
   clearTimeout(sharpTimer);
   sharpTimer = setTimeout(blurCamera, SHARP_HOLD);
 }
 
 function blurCamera() {
   clearTimeout(sharpTimer);
-  delete document.querySelector(".frame").dataset.sharp;
+  delete $("frame").dataset.sharp;
 }
 
 // 폰·태블릿은 후면 카메라부터, 노트북은 있는 웹캠을 쓴다. 카메라가 여럿이면 바꾸기 버튼으로 돈다
@@ -394,6 +394,12 @@ function paint() {
   cam.hidden = !send || st.blocked || !!st.gone || st.camera === "starting";
   cam.textContent = st.camera === "on" ? "카메라 끄기" : st.camera === "denied" ? "카메라 다시 시도" : "카메라 켜기";
   cam.dataset.camera = st.camera;
+  // 흐림은 늘 켜진 채로 시작한다. 끈 것은 이 페이지에서만 기억한다
+  const blur = $("blur");
+  blur.hidden = cam.hidden || st.camera !== "on";
+  blur.textContent = st.blur ? "흐림 끄기" : "흐림 켜기";
+  blur.setAttribute("aria-pressed", String(st.blur));
+  $("frame").dataset.blur = st.blur ? "on" : "off";
   $("flip").hidden = !send || st.camera !== "on" || cameras.length < 2;
 }
 
@@ -422,6 +428,7 @@ $("send-share").onclick = async (e) => {
 };
 $("to-send").onclick = () => { location.hash = "send"; location.reload(); };
 $("flip").onclick = switchCamera;
+$("blur").onclick = () => { st.blur = !st.blur; paint(); };
 $("cam").onclick = () => {
   if (st.camera === "on") return pauseCamera();
   st.camera = "off";

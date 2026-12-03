@@ -25,6 +25,9 @@ say what they are for and are built from the palette.
 - Send screen actions: "링크 공유" (full row), then "사진에서 고르기" and "공유 끝내기".
 - Receive screen actions: "링크 공유" and "내가 찍어 보내기"; the latter disappears while someone is sending.
 - Camera on, off and retry are one button in one place (bottom of the frame).
+- The camera preview is blurred so faces and rooms do not show; it clears while a QR (even an unreadable one) is in
+  view and blurs again 1.2 s after it leaves. While the camera is on, "흐림 끄기" / "흐림 켜기" sits beside the camera
+  button. Blur is on at every page load; turning it off is not remembered.
 - On a new read the aim frame flashes clay and Android vibrates for 30 ms.
 
 ## Copy
