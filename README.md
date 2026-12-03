@@ -36,6 +36,9 @@ Cloudflare Worker + 방마다 Durable Object 하나. 설치할 앱은 없다.
   Durable Object를 깨우지 않고 엣지에서 404로 끝난다. 방 목록 API는 없다.
 - IP당 방 만들기 분당 10번, 방 접속 분당 60번 (Workers Rate Limiting, `wrangler.jsonc` `ratelimits`).
 - 방당 받는 사람 10명, 업로드 초당 5번, 행렬 크기 검사(QR 버전 1~40).
+- 로그인 QR 경고: 서버가 올라온 QR을 해독해 로그인·기기 연결 QR로 보이거나 읽을 수 없으면, 받는 화면이 QR 대신
+  경고를 먼저 띄운다 ("알고 있어요, 보기"를 눌러야 보인다). 바뀌는 로그인 QR을 실시간으로 옮기는 계정 탈취 수법을 막기 위해서다.
+  판정 규칙은 `worker/src/guard.js`.
 
 ## 개발
 

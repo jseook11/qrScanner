@@ -15,6 +15,7 @@ const st = {
   mode: location.pathname === "/send" || location.hash === "#send" ? "send" : "view",
   online: false, ready: false, taken: false, peers: { sender: false, pending: 0, viewers: 0 },
   item: null, expiresAt: 0, gone: null, endedByMe: false, full: false, blocked: false, camera: "off", cameraError: "", blur: true, flash: 0,
+  warnSeen: false, // 이 탭에서 경고를 보고 "보기"를 눌렀다
 };
 
 // ── 보내는 사람 토큰: 사용자에게 보이지 않는 이 브라우저만의 표시 ─────────────────────
@@ -326,6 +327,12 @@ const GONE = {
   ended: "보내는 쪽에서 공유를 끝냈어요",
 };
 
+// 서버가 로그인 QR로 보이면 warn을 붙여 보낸다. 받는 사람이 알고 누를 때까지 QR을 그리지 않는다
+const WARN = {
+  login: ["로그인용 QR일 수 있어요", "이 QR을 찍으면 보낸 사람이 내 계정으로 로그인할 수 있어요. 보낸 사람을 알고, 내가 부탁한 게 맞을 때만 보세요."],
+  unread: ["내용을 확인하지 못한 QR이에요", "보낸 사람을 알 때만 보세요. 계정 로그인을 하라는 QR이면 찍지 마세요."],
+};
+
 let shownBits = null, shownPresence = null, shownSent = null;
 function paint() {
   const send = st.mode === "send";
@@ -349,8 +356,9 @@ function paint() {
 
   // 가운데 칸: 보기 = 받은 QR 또는 연결 QR, 보내기 = 카메라
   const qr = $("qr");
+  const warn = !send && live && !st.warnSeen ? WARN[st.item.warn] : null;
   let want = null, invite = false;
-  if (!send && !st.gone && !st.full) {
+  if (!send && !st.gone && !st.full && !warn) {
     if (live) want = st.item;
     else if (st.room && !near) { want = encodeText(`${ORIGIN}/r/${st.room}#send`); invite = true; }
   }
@@ -360,6 +368,9 @@ function paint() {
     qr.dataset.kind = invite ? "invite" : "item";
     shownBits = key;
   }
+
+  $("warn").hidden = !warn;
+  if (warn) { $("warn-title").textContent = warn[0]; $("warn-body").textContent = warn[1]; }
 
   // 시간 막대
   const left = live ? st.expiresAt - Date.now() : 0;
@@ -449,6 +460,7 @@ $("end").onclick = (e) => {
   st.endedByMe = true;
   if (ws?.readyState === 1) ws.send(JSON.stringify({ t: "end" }));
 };
+$("warn-ok").onclick = () => { st.warnSeen = true; paint(); };
 $("pick").onchange = (e) => decodeFile(e.target.files[0]);
 
 setInterval(paint, 250);

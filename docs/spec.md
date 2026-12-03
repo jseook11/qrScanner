@@ -15,8 +15,18 @@ Product decisions (not bugs):
 - 1 sender : N viewers, N <= 10. N:N may come later, so the room stores its item per sender.
 - Sending is always continuous and automatic. Target QR codes rotate, so the scanner uploads on every change and
   re-uploads an unchanged code every 60 s to keep it alive.
-- An item lives 3 minutes (`QR_TTL`). Viewers see only the QR image, never the decoded text. No payload encryption:
-  the server never needs the text, and a 3-minute code does not justify key exchange.
+- An item lives 3 minutes (`QR_TTL`). Viewers see only the QR image, never the decoded text. No payload encryption: the
+  server reads the text only for the login-QR guard below, and a 3-minute code does not justify key exchange.
+- Login-QR guard: the server decodes each new matrix (`worker/src/qrdecode.js`) and classifies the text
+  (`worker/src/guard.js`). A QR that looks like a login or device-link code, or that the server cannot read, reaches
+  viewers with `warn`, and the receive screen shows a warning instead of the code until the viewer presses
+  "알고 있어요, 보기" (once per tab). Relaying a rotating login QR live is exactly the account-takeover pattern
+  (QRLJacking), so the room warns the person who would scan it. It warns rather than blocks so a legitimate relay
+  (logging in a family TV) still works. Rules are plain string checks: the URL host against a list of login
+  services, app-link schemes, the WhatsApp link format, and "login" anywhere. Hosts common on everyday QR codes
+  (naver.com, youtube.com) are listed only by their login host. The text is
+  used only for this check: never stored, never sent to viewers. Detections are logged as `{"guard": kind}` only.
+  The check runs on the server because a sender can skip any client-side check.
 - The re-rendered QR is module-exact when possible (zxing-wasm `ReadResult.symbol`), otherwise re-encoded from the
   decoded text (mirrored reads, invalid sizes).
 - The scanner recognizes our own room URL in a QR and joins that room as sender instead of relaying it.
@@ -80,7 +90,7 @@ Server to client:
 |---|---|
 | `state {you, taken, item, created}` | reply to `hello`, and to a claim |
 | `peers {sender, pending, viewers, taken}` | on every join and leave |
-| `qr {item}` | new item `{at, w, bits, left}` or `null` when it expired |
+| `qr {item}` | new item `{at, w, bits, left, warn}` or `null` when it expired. `warn` is `"login"`, `"unread"` or `null` |
 | `gone {reason}` | room exploded |
 | `full` | role cap reached; socket closes with 4003 |
 | `error {code: "taken"}` | upload from a device that is not the sender |
