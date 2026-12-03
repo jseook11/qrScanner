@@ -1,0 +1,10 @@
+.DS_Store
+xcuserdata/
+build/
+DerivedData/
+worker/.wrangler/
+worker/node_modules/
+__pycache__/
+*.png
+*.heic
+*.HEIC
