@@ -2,6 +2,8 @@
 // 받는 사람(viewer, 최대 10명)은 QR 이미지만 본다. 비밀번호 없음: 방 주소(서명된 랜덤 ID)가 곧 입장권이고,
 // 처음 QR을 올린 기기(브라우저가 몰래 만든 토큰)가 보내는 사람이 된다.
 import { DurableObject } from "cloudflare:workers";
+import { decodeMatrix } from "./qrdecode.js";
+import { guard } from "./guard.js";
 
 const QR_TTL = 180_000; // QR 한 장 수명 (ms)
 const IDLE = 30 * 60_000; // 아무 일 없으면 방 폭파
@@ -97,7 +99,7 @@ export class Room extends DurableObject {
     const it = this.s?.item;
     if (!it) return null;
     const left = it.at + QR_TTL - Date.now();
-    return left > 0 ? { at: it.at, w: it.w, bits: it.bits, left } : null;
+    return left > 0 ? { at: it.at, w: it.w, bits: it.bits, left, warn: it.warn ?? null } : null;
   }
 
   send(ws, msg) {
@@ -216,7 +218,16 @@ export class Room extends DurableObject {
       if (!Number.isInteger(w) || w < 21 || w > 177 || (w - 17) % 4 !== 0) return;
       if (typeof bits !== "string" || bits.length !== Math.ceil(Math.ceil((w * w) / 8) / 3) * 4) return;
 
-      this.s.item = { at: now, w, bits };
+      // 로그인 QR처럼 보이면 받는 화면이 경고부터 띄운다 (guard.js). 내용은 판정에만 쓰고 저장·전달하지 않는다
+      let warn = this.s.item?.bits === bits ? this.s.item.warn ?? null : undefined;
+      if (warn === undefined) {
+        let raw;
+        try { raw = atob(bits); } catch { return; }
+        warn = guard(decodeMatrix(w, (i) => (raw.charCodeAt(i >> 3) & (0x80 >> (i & 7))) !== 0));
+        if (warn) console.log(JSON.stringify({ guard: warn }));
+      }
+
+      this.s.item = { at: now, w, bits, warn };
       this.s.lastActive = now;
       this.s.senderSeen = now;
       await this.save();

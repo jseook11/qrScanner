@@ -16,6 +16,7 @@ Durable Object 하나로 돈다. 운영 주소는 `quuari.co` (Cloudflare lab �
 | 경로 | 무엇 |
 |---|---|
 | `worker/src/index.js` | 엣지 라우팅, 방 ID 서명, Durable Object `Room`(역할·수명·폭파)과 `Stats`(전체 동접) |
+| `worker/src/qrdecode.js`, `guard.js` | 서버 쪽 QR 해독(행렬 → 글)과 로그인 QR 경고 판정. 시험은 `worker/scripts/test-guard.mjs` |
 | `worker/web/room.js` | 방 페이지 (보내기·받기, 카메라, 연결 표시) |
 | `worker/web/scan-worker.js`, `qr.js` | QR 읽기(zxing-wasm) → 모듈 행렬, 행렬 압축과 SVG 그리기 |
 | `worker/web/pages/` | 페이지 HTML, `tokens.css`, `style.css`. HTML의 `{{이름}}`은 빌드가 해시 붙은 경로로 바꾼다 |
@@ -27,7 +28,7 @@ Durable Object 하나로 돈다. 운영 주소는 `quuari.co` (Cloudflare lab �
 
 ## 검사
 
-- `cd worker && npm run check`: 규칙 검사와 빌드. 커밋과 배포 전에 통과해야 한다. `deploy.sh`도 이걸 먼저 돈다.
+- `cd worker && npm run check`: 규칙 검사, 해독·경고 시험, 빌드. 커밋과 배포 전에 통과해야 한다. `deploy.sh`도 이걸 먼저 돈다.
 - 화면을 바꿨으면 dev 서버(`npm run dev`, localhost:8787)에서 실제로 본다. 받기 화면은 QR이 도착한 상태까지 본다.
   실제 카메라·진동·공유 시트는 폰에서만 확인되니, 못 본 것은 보고에 적는다.
 - 서버 동작은 WebSocket을 직접 열어 확인한다 (node의 `WebSocket`). 토큰은 16자 이상이어야 받아들여진다.

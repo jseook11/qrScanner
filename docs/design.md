@@ -28,6 +28,8 @@ say what they are for and are built from the palette.
 - The camera preview is blurred so faces and rooms do not show; it clears while a QR (even an unreadable one) is in
   view and blurs again 1.2 s after it leaves. While the camera is on, "흐림 끄기" / "흐림 켜기" sits beside the camera
   button. Blur is on at every page load; turning it off is not remembered.
+- A QR the server flags (`warn`) shows on the receive screen as a warning in place of the code: title, one
+  sentence, and "알고 있어요, 보기". Pressing it shows the code and every later one in that tab.
 - On a new read the aim frame flashes clay and Android vibrates for 30 ms.
 
 ## Copy

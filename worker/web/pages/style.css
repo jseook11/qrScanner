@@ -64,6 +64,12 @@ main { flex: 1; display: flex; flex-direction: column; align-items: center; gap:
 .qr svg { width: 100%; height: 100%; display: block; }
 .qr[data-kind="invite"] { padding: 18%; }
 .qr[data-kind="invite"] svg { border-radius: var(--radius-sm); box-shadow: 0 0 0 1px var(--gray-200); }
+/* 로그인 QR로 보이는 것이 왔을 때: QR 대신 경고, 누르면 QR */
+.warn { padding: 0 12%; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.warn[hidden] { display: none; }
+.warn b { font-size: var(--size-head); color: var(--accent-deep); }
+.warn .btn { flex: none; }
+.warn p { margin: 0 0 6px; font-size: var(--size-body); line-height: 1.55; color: var(--gray-700); text-wrap: pretty; }
 /* 카메라. 얼굴·주변이 보이지 않게 늘 흐리고, QR이 보이는 동안만(data-sharp) 걷힌다. 빨리 걷히고 천천히 덮인다.
    흐림 가장자리가 비치지 않게 조금 키운다. 칸 크기를 영상 비율이 정하지 않게 띄워 둔다
    (세로 영상이 격자 줄을 늘려 조준 틀·버튼이 아래로 밀려나던 문제) */
