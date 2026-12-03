@@ -218,14 +218,8 @@ export class Room extends DurableObject {
       if (!Number.isInteger(w) || w < 21 || w > 177 || (w - 17) % 4 !== 0) return;
       if (typeof bits !== "string" || bits.length !== Math.ceil(Math.ceil((w * w) / 8) / 3) * 4) return;
 
-      // 로그인 QR처럼 보이면 받는 화면이 경고부터 띄운다 (guard.js). 내용은 판정에만 쓰고 저장·전달하지 않는다
-      let warn = this.s.item?.bits === bits ? this.s.item.warn ?? null : undefined;
-      if (warn === undefined) {
-        let raw;
-        try { raw = atob(bits); } catch { return; }
-        warn = guard(decodeMatrix(w, (i) => (raw.charCodeAt(i >> 3) & (0x80 >> (i & 7))) !== 0));
-        if (warn) console.log(JSON.stringify({ guard: warn }));
-      }
+      const warn = this.s.item?.bits === bits ? this.s.item.warn ?? null : this.check(w, bits);
+      if (warn === false) return;
 
       this.s.item = { at: now, w, bits, warn };
       this.s.lastActive = now;
@@ -234,6 +228,16 @@ export class Room extends DurableObject {
       await this.schedule();
       this.broadcast({ t: "qr", item: this.item() });
     }
+  }
+
+  // 로그인 QR처럼 보이면 받는 화면이 경고부터 띄운다 (guard.js). 내용은 판정에만 쓰고 저장·전달하지 않는다.
+  // "login" | "unread" | null, bits가 base64가 아니면 false (버린다)
+  check(w, bits) {
+    let raw;
+    try { raw = atob(bits); } catch { return false; }
+    const warn = guard(decodeMatrix(w, (i) => (raw.charCodeAt(i >> 3) & (0x80 >> (i & 7))) !== 0));
+    if (warn) console.log(JSON.stringify({ guard: warn }));
+    return warn;
   }
 
   async webSocketClose(ws, code) {

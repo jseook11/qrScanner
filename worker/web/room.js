@@ -356,9 +356,10 @@ function paint() {
 
   // 가운데 칸: 보기 = 받은 QR 또는 연결 QR, 보내기 = 카메라
   const qr = $("qr");
+  const warn = !send && live && !st.warnSeen ? WARN[st.item.warn] : null;
   let want = null, invite = false;
-  if (!send && !st.gone && !st.full) {
-    if (live && !(WARN[st.item.warn] && !st.warnSeen)) want = st.item;
+  if (!send && !st.gone && !st.full && !warn) {
+    if (live) want = st.item;
     else if (st.room && !near) { want = encodeText(`${ORIGIN}/r/${st.room}#send`); invite = true; }
   }
   const key = want ? want.bits + invite : null;
@@ -368,7 +369,6 @@ function paint() {
     shownBits = key;
   }
 
-  const warn = !send && live && !st.warnSeen ? WARN[st.item.warn] : null;
   $("warn").hidden = !warn;
   if (warn) { $("warn-title").textContent = warn[0]; $("warn-body").textContent = warn[1]; }
 

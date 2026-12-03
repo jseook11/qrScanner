@@ -31,18 +31,22 @@ const div = (a, b) => (a ? EXP[LOG[a] + 255 - LOG[b]] : 0);
 // 오름차순 계수(p[i]가 x^i)의 다항식 값
 const evalAsc = (p, x) => { let y = 0; for (let i = p.length - 1; i >= 0; i--) y = mul(y, x) ^ p[i]; return y; };
 
-/** 한 블록(앞이 최고차)을 제자리에서 고친다. 못 고치면 false */
-export function rsCorrect(msg, nsym) {
-  const n = msg.length;
+// 신드롬 S_j = r(α^j). 블록은 앞이 최고차
+function syndromes(msg, nsym) {
   const S = new Array(nsym);
-  let clean = true;
   for (let j = 0; j < nsym; j++) {
     let y = 0;
-    for (let k = 0; k < n; k++) y = mul(y, EXP[j]) ^ msg[k];
+    for (const c of msg) y = mul(y, EXP[j]) ^ c;
     S[j] = y;
-    if (y) clean = false;
   }
-  if (clean) return true;
+  return S;
+}
+
+/** 한 블록을 제자리에서 고친다. 못 고치면 false */
+export function rsCorrect(msg, nsym) {
+  const n = msg.length;
+  const S = syndromes(msg, nsym);
+  if (S.every((v) => !v)) return true;
 
   // Berlekamp–Massey: 오류 위치 다항식 C
   let C = [1], B = [1], L = 0, m = 1, b = 1;
@@ -72,13 +76,7 @@ export function rsCorrect(msg, nsym) {
     msg[n - 1 - p] ^= mul(EXP[p], div(evalAsc(omega, xInv), den));
     found++;
   }
-  if (found !== L) return false;
-  for (let j = 0; j < nsym; j++) {
-    let y = 0;
-    for (let k = 0; k < n; k++) y = mul(y, EXP[j]) ^ msg[k];
-    if (y) return false;
-  }
-  return true;
+  return found === L && syndromes(msg, nsym).every((v) => !v);
 }
 
 // ── 배치 ──────────────────────────────────────────────────────────────────────────
@@ -127,16 +125,13 @@ const FORMATS = Array.from({ length: 32 }, (_, data) => {
 });
 const popcount = (v) => { let c = 0; for (; v; v &= v - 1) c++; return c; };
 
+// 형식 정보 두 벌 (위치는 QR 규격의 비트 순서대로)
 function readFormat(dark, size) {
   const at = (x, y) => (dark(y * size + x) ? 1 : 0);
-  let a = 0, b = 0;
-  const bitA = [];
-  for (let i = 0; i <= 5; i++) bitA[i] = at(8, i);
-  bitA[6] = at(8, 7); bitA[7] = at(8, 8); bitA[8] = at(7, 8);
-  for (let i = 9; i < 15; i++) bitA[i] = at(14 - i, 8);
-  for (let i = 0; i < 15; i++) a |= bitA[i] << i;
-  for (let i = 0; i < 8; i++) b |= at(size - 1 - i, 8) << i;
-  for (let i = 8; i < 15; i++) b |= at(8, size - 15 + i) << i;
+  const posA = [[8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8], [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]];
+  const posB = Array.from({ length: 15 }, (_, i) => (i < 8 ? [size - 1 - i, 8] : [8, size - 15 + i]));
+  const a = posA.reduce((v, [x, y], i) => v | (at(x, y) << i), 0);
+  const b = posB.reduce((v, [x, y], i) => v | (at(x, y) << i), 0);
   let best = -1, dist = 99;
   for (let d = 0; d < 32; d++) {
     const k = Math.min(popcount(FORMATS[d] ^ a), popcount(FORMATS[d] ^ b));
@@ -231,10 +226,9 @@ function parse(bytes, ver) {
       const first = read(8);
       if ((first & 0xc0) === 0x80) read(8);
       else if ((first & 0xe0) === 0xc0) read(16);
-    } else if (mode === 3) read(16);
-    else if (mode === 5) {}
-    else if (mode === 9) read(8);
-    else throw new RangeError("mode");
+    } else if (mode === 3) read(16); // 여러 장 이어 붙이기 머리
+    else if (mode === 9) read(8); // FNC1 둘째 자리
+    else if (mode !== 5) throw new RangeError("mode"); // 5: FNC1 첫째 자리, 내용 없음
   }
   flush();
   return text;

@@ -46,18 +46,16 @@ for (let trial = 0; trial < 200; trial++) {
   if (!rsCorrect(broken, nsym) || broken.some((v, i) => v !== code[i])) fail(`RS n=${n} nsym=${nsym} 오류 ${k}개를 못 고침`);
 }
 
-// 3. QR 전체: 모듈 몇 칸을 뒤집어도(카메라가 잘못 읽은 칸) 같은 글을 읽는다
+// 3. QR 전체: 카메라가 칸을 잘못 읽어도 고쳐 읽는다. 오른쪽 아래 2×2는 어느 버전에서나 첫 코드워드 자리다
 {
   const text = "https://discord.com/ra/abcdefghijklmnopqrstuvwxyz0123456789";
   const m = matrix(text, "M");
   const cells = m.cells.slice();
-  for (let i = 0; i < 6; i++) { const c = rnd(m.w * m.w); cells[c] = !cells[c]; }
-  const got = decodeMatrix(m.w, (i) => cells[i]);
-  if (got !== null && got !== text) fail(`모듈 오류 뒤 다른 글: ${got}`);
+  for (const [x, y] of [[1, 1], [2, 1], [1, 2], [2, 2]]) cells[(m.w - y) * m.w + (m.w - x)] ^= 1;
+  if (decodeMatrix(m.w, (i) => !!cells[i]) !== text) fail("모듈 오류를 고쳐 읽지 못함");
 }
 
 // 4. 경고 규칙
-const warn = (text) => guard(text);
 const login = [
   "https://discord.com/ra/abc", "https://www.netflix.com/tv8", "tg://login?token=abc", "sgnl://linkdevice?uuid=x",
   "2@aBcDeFgHiJ+/=,xyz,abc,def", "https://accounts.google.com/o/oauth2", "https://nid.naver.com/login/qr", "https://example.com/qr-login?s=1",
@@ -65,8 +63,8 @@ const login = [
 ];
 const plain = ["https://example.com/menu", "https://m.place.naver.com/restaurant/1", "https://www.youtube.com/watch?v=x",
   "https://example.com/?ref=netflix", "https://notkakao.com/", "https://example.com/blog", "WIFI:S:cafe;T:WPA;P:12345678;;", "01234567", "hello world"];
-for (const t of login) if (warn(t) !== "login") fail(`경고가 나와야 함: ${t}`);
-for (const t of plain) if (warn(t) !== null) fail(`경고가 나오면 안 됨: ${t}`);
+for (const t of login) if (guard(t) !== "login") fail(`경고가 나와야 함: ${t}`);
+for (const t of plain) if (guard(t) !== null) fail(`경고가 나오면 안 됨: ${t}`);
 if (guard(null) !== "unread") fail("못 읽은 QR은 unread");
 
 if (errors.length) {
