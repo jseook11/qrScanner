@@ -23,6 +23,7 @@ say what they are for and are built from the palette.
 - The room page draws every control at load and picks them by `body[data-mode]` (`send`, `view`, `closed`) so
   nothing shifts when the connection or camera state changes. The mode is set by an inline script before first paint.
 - Send screen actions: "링크 공유" (full row), then "사진에서 고르기" and "공유 끝내기".
+  Pasting an image (a screenshot) on the send screen reads it the same way as "사진에서 고르기".
 - Receive screen actions: "링크 공유" and "내가 찍어 보내기"; the latter disappears while someone is sending.
 - Camera on, off and retry are one button in one place (bottom of the frame).
 - The camera preview is blurred so faces and rooms do not show; it clears while a QR (even an unreadable one) is in
