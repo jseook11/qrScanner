@@ -61,7 +61,7 @@ const warn = (text) => guard(text);
 const login = [
   "https://discord.com/ra/abc", "https://www.netflix.com/tv8", "tg://login?token=abc", "sgnl://linkdevice?uuid=x",
   "2@aBcDeFgHiJ+/=,xyz,abc,def", "https://accounts.google.com/o/oauth2", "https://nid.naver.com/login/qr", "https://example.com/qr-login?s=1",
-  "HTTPS://Accounts.Kakao.com/qr", "https://login.microsoftonline.com/x", "kakaotalk://login", "https://s.team/q/1/123",
+  "HTTPS://Accounts.Kakao.com/qr", "https://auth.kakao.com/qr_login/confirm?token=" + "e".repeat(64), "https://login.microsoftonline.com/x", "kakaotalk://login", "https://s.team/q/1/123",
 ];
 const plain = ["https://example.com/menu", "https://m.place.naver.com/restaurant/1", "https://www.youtube.com/watch?v=x",
   "https://example.com/?ref=netflix", "https://notkakao.com/", "https://example.com/blog", "WIFI:S:cafe;T:WPA;P:12345678;;", "01234567", "hello world"];

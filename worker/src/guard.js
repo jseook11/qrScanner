@@ -4,6 +4,7 @@
 // 규칙은 문자열 비교뿐이다: 주소의 호스트, 앱 링크의 앞머리, "login" 낱말.
 
 // 호스트가 이것이거나 이것의 하위 도메인이면 (naver.com 처럼 가게 QR에 흔한 곳은 로그인 호스트만 둔다)
+// 카카오톡 PC 로그인: https://auth.kakao.com/qr_login/confirm?token=<64자>
 const HOSTS = [
   "netflix.com", "kakao.com", "nid.naver.com", "discord.com", "discordapp.com", "s.team", "steampowered.com",
   "steamcommunity.com", "telegram.org", "t.me", "whatsapp.com", "wa.me", "line.me", "accounts.google.com",
