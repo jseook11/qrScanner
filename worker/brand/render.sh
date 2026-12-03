@@ -13,6 +13,5 @@ sips -z 180 180 $OUT/apple-touch-icon.png >/dev/null
 sips -z 192 192 $OUT/icon-512.png --out $OUT/icon-192.png >/dev/null
 sips -z 32 32 $OUT/icon-512.png --out $OUT/icon-32.png >/dev/null
 shot og.html 1200 630 og.png
-shot "og.html?room" 1200 630 og-room.png
 cp icon.svg $OUT/favicon.svg
 ls -la $OUT

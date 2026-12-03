@@ -35,6 +35,6 @@ say what they are for and are built from the palette.
 ## Brand assets
 
 `worker/brand/`: `icon.svg` (three QR finder squares plus an outgoing arrow on clay), `icon-full.svg` (square,
-for iOS), `og.html` (`og.html?room` for the shared-link variant). `worker/brand/render.sh` renders them with
+for iOS), `og.html` (one OG image for every page). `worker/brand/render.sh` renders them with
 headless Chrome into `worker/web/static/`, which the build copies as-is. Rendered files are committed.
 The OG page loads its fonts from `worker/brand/fonts/` (IBM Plex Sans KR, OFL, see `OFL.txt` there).

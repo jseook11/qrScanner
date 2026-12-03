@@ -9,14 +9,13 @@ html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
 body { background: #fff; font-family: Plex, sans-serif; color: oklch(0.210 0.006 286); display: grid; grid-template-columns: 1fr 470px; align-items: center; padding: 0 88px; box-sizing: border-box; }
 .brand { display: flex; align-items: center; gap: 16px; font-size: 34px; font-weight: 700; letter-spacing: -0.01em; }
 .brand img { width: 64px; height: 64px; }
-h1 { margin: 44px 0 18px; font-size: 58px; line-height: 1.28; letter-spacing: -0.025em; font-weight: 700; }
+h1 { margin: 44px 0 0; font-size: 54px; line-height: 1.28; letter-spacing: -0.025em; font-weight: 700; }
 p { margin: 0; line-height: 1.45; word-break: keep-all; font-size: 28px; color: oklch(0.531 0.012 286); font-weight: 500; letter-spacing: -0.01em; }
 svg.art { width: 470px; height: 470px; }
 </style></head><body>
 <div>
   <div class="brand"><img src="icon.svg" alt="">큐아리</div>
-  <h1 id="h">찍은 QR을<br>다른 화면에 바로</h1>
-  <p id="p">멀리 있는 친구에게<br>내 눈앞의 QR을 보내고 싶다면?</p>
+  <h1 id="h">나한테 QR이 있네?<br>친구에게 보내주자!</h1>
 </div>
 <svg class="art" viewBox="0 0 470 470">
   <!-- 폰 → 점선 → 화면(받은 QR) -->
@@ -46,11 +45,4 @@ svg.art { width: 470px; height: 470px; }
     </g>
   </g>
 </svg>
-<script>
-// og.html?room → 공유 링크(받는 화면)용
-if (location.search === "?room") {
-  document.getElementById("h").innerHTML = "QR 보내 줄게요";
-  document.getElementById("p").innerHTML = "링크를 열면 상대가 찍은 QR이<br>이 화면에 바로 떠요";
-}
-</script>
 </body></html>

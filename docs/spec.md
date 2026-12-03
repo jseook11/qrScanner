@@ -21,7 +21,7 @@ Product decisions (not bugs):
   decoded text (mirrored reads, invalid sizes).
 - The scanner recognizes our own room URL in a QR and joins that room as sender instead of relaying it.
 - A per-room OG image is not made: messengers cache preview images for days, a QR in a preview is never scanned,
-  and a cached room QR would outlive the room. Two static OG images exist (landing, shared room link).
+  and a cached room QR would outlive the room. One static OG image serves every page.
 - Only the landing page is indexed. Room and send pages carry `noindex` and are not blocked in `robots.txt`, so
   messenger preview scrapers can still read their OG tags.
 

@@ -1,7 +1,7 @@
 {
   "name": "큐아리 Quuari",
   "short_name": "큐아리",
-  "description": "찍은 QR을 다른 화면에 바로 띄워요",
+  "description": "나한테 QR이 있네? 친구에게 보내주자!",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
